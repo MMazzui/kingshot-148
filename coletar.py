@@ -17,7 +17,7 @@ KEY = os.environ.get("MIGHTPULSE_API_KEY", "").strip()
 TZ = ZoneInfo("America/Sao_Paulo")
 ALLIANCES = ("BRT", "CJs", "BTS")
 KINGDOM = 148
-FIELDS = ["data_coleta", "hora_coleta", "fid", "uid", "jogador", "reino", "alianca", "cargo", "poder_total", "kills", "centro_cidade", "vip", "coordenada_x", "coordenada_y", "infantaria_tier", "infantaria_truegold", "infantaria_truegold_level", "cavalaria_tier", "cavalaria_truegold", "cavalaria_truegold_level", "arqueiro_tier", "arqueiro_truegold", "arqueiro_truegold_level", "poder_tropas", "rank_poder_tropas", "poder_construcao", "poder_pesquisa", "poder_herois", "poder_equip_herois", "poder_total_herois", "poder_equip_governador", "poder_amuleto", "poder_pets", "poder_mestres", "base_fresh", "troops_updated_at", "stats_updated_at", "stats_fresh", "prova_mistica", "rank_prova_mistica"]
+FIELDS = ["data_coleta", "hora_coleta", "fid", "uid", "jogador", "reino", "alianca", "cargo", "poder_total", "kills", "centro_cidade", "vip", "coordenada_x", "coordenada_y", "infantaria_tier", "infantaria_truegold", "infantaria_truegold_level", "cavalaria_tier", "cavalaria_truegold", "cavalaria_truegold_level", "arqueiro_tier", "arqueiro_truegold", "arqueiro_truegold_level", "poder_tropas", "rank_poder_tropas", "poder_construcao", "poder_pesquisa", "poder_herois", "poder_equip_herois", "poder_total_herois", "poder_equip_governador", "poder_amuleto", "poder_pets", "poder_mestres", "base_fresh", "troops_updated_at", "stats_updated_at", "stats_fresh", "prova_mistica", "rank_prova_mistica", "coliseu", "floresta_da_vida", "caverna_de_cristal", "nexo_do_conhecimento", "forte_fundido", "torre_radiante", "master_power"]
 SESSION = requests.Session()
 SESSION.headers.update({"Authorization": f"Bearer {KEY}", "Accept": "application/json"})
 
@@ -85,6 +85,27 @@ def collect(fid):
     troops = base.get("troops") or {}
     ranks = base.get("ranks") or {}
     alliance = p.get("alliance") or {}
+    # Os níveis das fases ficam em ranks.leaderboards, não em mystic_trial.
+    # Conservamos o valor original da API (ex.: "85-7"), sem inventar conversões.
+    stage_names = {
+        "coliseum": "coliseu",
+        "forest_of_life": "floresta_da_vida",
+        "crystal_cave": "caverna_de_cristal",
+        "knowledge_nexus": "nexo_do_conhecimento",
+        "molten_fort": "forte_fundido",
+        "radiant_spire": "torre_radiante",
+    }
+    stages = {column: None for column in stage_names.values()}
+    for entry in ranks.get("leaderboards") or []:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("name") or "").strip().lower()
+        name = "".join(c for c in __import__("unicodedata").normalize("NFKD", name) if not __import__("unicodedata").combining(c))
+        name = "_".join(name.replace("-", " ").split())
+        aliases = {"coliseu": "coliseum", "floresta_da_vida": "forest_of_life", "caverna_de_cristal": "crystal_cave", "nexo_do_conhecimento": "knowledge_nexus", "forte_fundido": "molten_fort", "torre_radiante": "radiant_spire", "colosseum": "coliseum", "forest_of_life": "forest_of_life", "crystal_cave": "crystal_cave", "knowledge_nexus": "knowledge_nexus", "molten_fort": "molten_fort", "radiant_spire": "radiant_spire"}
+        name = aliases.get(name, name)
+        if name in stage_names:
+            stages[stage_names[name]] = entry.get("value")
     try: stats_data = api(f"/players/{fid}/stats", {"wait": 20})
     except Exception as e:
         print(f"Aviso: stats indisponíveis para {fid}: {e}")
@@ -98,6 +119,8 @@ def collect(fid):
             row[f"{local}_{suffix}"] = obj.get(suffix)
     for local, remote in (("poder_tropas", "troop_power"), ("poder_construcao", "building_power"), ("poder_pesquisa", "research_power"), ("poder_herois", "hero_power"), ("poder_equip_herois", "hero_gear_power"), ("poder_total_herois", "hero_total_power"), ("poder_equip_governador", "governor_gear_power"), ("poder_amuleto", "governor_charm_power"), ("poder_pets", "pet_power"), ("poder_mestres", "master_power")):
         row[local] = power(stats, remote, "value")
+    row.update(stages)
+    row["master_power"] = row.get("poder_mestres")
     row["rank_poder_tropas"] = power(stats, "troop_power", "rank")
     return row
 
