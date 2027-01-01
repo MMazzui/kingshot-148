@@ -43,8 +43,8 @@ jobs:
           MIGHTPULSE_API_KEY: ${{ secrets.MIGHTPULSE_API_KEY }}
         run: python coletar.py
 
-      - name: Gerar dashboard BRT
-        run: python build_brt.py
+      - name: Atualizar site
+       run: python gerar_site.py
 
       - name: Salvar historico e site
         run: |
