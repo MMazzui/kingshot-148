@@ -44,7 +44,7 @@ jobs:
         run: python coletar.py
 
       - name: Atualizar site
-       run: python gerar_site.py
+        run: python gerar_site.py
 
       - name: Salvar historico e site
         run: |
