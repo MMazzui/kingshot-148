@@ -1,35 +1,59 @@
 name: Atualizar Kingshot Reino 148
+
 on:
   schedule:
-    - cron: '17 9,21 * * *' # 06:17 e 18:17 em Sao Paulo (UTC-3)
+    - cron: '17 9,21 * * *'
   workflow_dispatch:
+
 permissions:
   contents: write
+
 concurrency:
   group: kingshot-update
   cancel-in-progress: false
+
 jobs:
   atualizar:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
         with:
           persist-credentials: true
-      - uses: actions/setup-python@v5
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
       - name: Instalar dependencias
         run: pip install -r requirements.txt
+
+      - name: Verificar historico
+        run: |
+          test -f Historico_148.csv || {
+            echo "ERRO: Historico_148.csv nao encontrado"
+            exit 1
+          }
+
       - name: Consultar MightPulse
         env:
           MIGHTPULSE_API_KEY: ${{ secrets.MIGHTPULSE_API_KEY }}
         run: python coletar.py
-      - name: Atualizar site
-        run: python gerar_site.py
+
+      - name: Gerar dashboard BRT
+        run: python build_brt.py
+
       - name: Salvar historico e site
         run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add Historico_148.csv index.html
-          git diff --cached --quiet || (git commit -m 'Atualizacao automatica Reino 148' && git push)
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Atualizacao automatica Kingshot Reino 148"
+            git push
+          fi
