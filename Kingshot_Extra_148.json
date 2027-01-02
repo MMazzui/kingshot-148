@@ -347,7 +347,7 @@
     }
   ],
   "events": {
-    "timestamp": "2027-01-02T04:34:57.533Z",
+    "timestamp": "2027-01-02T05:44:32.986Z",
     "kvk": {
       "phase": "preparation",
       "phaseName": "Prep Phase",
@@ -355,10 +355,10 @@
       "icon": "🛡️",
       "timeLeft": {
         "days": 0,
-        "hours": 5,
-        "minutes": 25,
-        "seconds": 2,
-        "total": 19502467
+        "hours": 4,
+        "minutes": 15,
+        "seconds": 27,
+        "total": 15327014
       },
       "eventNumber": 22
     },
@@ -367,10 +367,10 @@
       "phaseName": "Next Transfer",
       "timeLeft": {
         "days": 0,
-        "hours": 19,
-        "minutes": 25,
-        "seconds": 2,
-        "total": 69902467
+        "hours": 18,
+        "minutes": 15,
+        "seconds": 27,
+        "total": 65727014
       },
       "eventNumber": 10,
       "accent": "primary",
@@ -1066,5 +1066,5 @@
       "specialNotes": {}
     }
   },
-  "updated_at": "2027-01-02T04:34:57.650111+00:00"
+  "updated_at": "2027-01-02T05:44:33.128510+00:00"
 }
