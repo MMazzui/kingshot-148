@@ -347,18 +347,18 @@
     }
   ],
   "events": {
-    "timestamp": "2027-01-02T05:44:32.986Z",
+    "timestamp": "2027-01-02T16:31:54.353Z",
     "kvk": {
-      "phase": "preparation",
-      "phaseName": "Prep Phase",
-      "accent": "amber",
-      "icon": "🛡️",
+      "phase": "battle",
+      "phaseName": "Battle Phase",
+      "accent": "red",
+      "icon": "⚔️",
       "timeLeft": {
         "days": 0,
-        "hours": 4,
-        "minutes": 15,
-        "seconds": 27,
-        "total": 15327014
+        "hours": 5,
+        "minutes": 28,
+        "seconds": 5,
+        "total": 19685647
       },
       "eventNumber": 22
     },
@@ -367,10 +367,10 @@
       "phaseName": "Next Transfer",
       "timeLeft": {
         "days": 0,
-        "hours": 18,
-        "minutes": 15,
-        "seconds": 27,
-        "total": 65727014
+        "hours": 7,
+        "minutes": 28,
+        "seconds": 5,
+        "total": 26885647
       },
       "eventNumber": 10,
       "accent": "primary",
@@ -872,7 +872,7 @@
           "isMainEvent": true,
           "startUtc": "2027-01-02T10:00:00.000Z",
           "endUtc": "2027-01-02T21:59:59.999Z",
-          "isActive": false,
+          "isActive": true,
           "event": "kingdom-of-power",
           "phase": "battle",
           "precision": "time",
@@ -887,7 +887,7 @@
           "isMainEvent": true,
           "startUtc": "2027-01-02T12:00:00.000Z",
           "endUtc": "2027-01-02T16:59:59.999Z",
-          "isActive": false,
+          "isActive": true,
           "event": "castle-battle",
           "phase": "event",
           "precision": "time",
@@ -954,7 +954,7 @@
           "confidence": "probable"
         }
       ],
-      "activeEventCount": 15,
+      "activeEventCount": 17,
       "activeEvents": [
         {
           "titleKey": "heroRally",
@@ -1060,11 +1060,25 @@
           "type": "PACK",
           "startUtc": "2027-01-02T00:00:00.000Z",
           "endUtc": "2027-01-04T23:59:59.999Z"
+        },
+        {
+          "titleKey": "kingdomOfPower",
+          "title": "Kingdom of Power",
+          "type": "WAR",
+          "startUtc": "2027-01-02T10:00:00.000Z",
+          "endUtc": "2027-01-02T21:59:59.999Z"
+        },
+        {
+          "titleKey": "castleBattle",
+          "title": "Castle Battle",
+          "type": "WAR",
+          "startUtc": "2027-01-02T12:00:00.000Z",
+          "endUtc": "2027-01-02T16:59:59.999Z"
         }
       ],
       "dailyAvailable": [],
       "specialNotes": {}
     }
   },
-  "updated_at": "2027-01-02T05:44:33.128510+00:00"
+  "updated_at": "2027-01-02T16:31:55.356971+00:00"
 }
