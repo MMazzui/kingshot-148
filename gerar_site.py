@@ -38,7 +38,13 @@ def main():
         raise RuntimeError("Template must contain exactly one data placeholder")
     payload = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
     payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
-    result = template.replace(marker, payload)
+    extra_path = ROOT / "Kingshot_Extra_148.json"
+    extra = json.loads(extra_path.read_text(encoding="utf-8")) if extra_path.exists() else {}
+    extra_payload = json.dumps(extra, ensure_ascii=False, separators=(",", ":"))
+    extra_payload = extra_payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    if template.count("__EXTRA_JSON__") != 1:
+        raise RuntimeError("Template must contain exactly one extra data placeholder")
+    result = template.replace(marker, payload).replace("__EXTRA_JSON__", extra_payload)
     OUTPUT.write_text(result, encoding="utf-8")
     print(f"Site generated: {len(rows)} snapshots, {len(set(r['fid'] for r in rows))} player IDs")
 
