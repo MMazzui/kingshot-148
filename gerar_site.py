@@ -42,9 +42,15 @@ def main():
     extra = json.loads(extra_path.read_text(encoding="utf-8")) if extra_path.exists() else {}
     extra_payload = json.dumps(extra, ensure_ascii=False, separators=(",", ":"))
     extra_payload = extra_payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
-    if template.count("__EXTRA_JSON__") != 1:
-        raise RuntimeError("Template must contain exactly one extra data placeholder")
-    result = template.replace(marker, payload).replace("__EXTRA_JSON__", extra_payload)
+    extra_marker = "__EXTRA_JSON__"
+    occurrences = template.count(extra_marker)
+    if occurrences == 0:
+        raise RuntimeError("Missing __EXTRA_JSON__ in site_template.html")
+    # Supports the older template with a typeof fallback (two occurrences)
+    # and the newer template with one occurrence.
+    if occurrences == 2 and "typeof __EXTRA_JSON__" in template:
+        template = template.replace(extra_marker, "{}", 1)
+    result = template.replace(marker, payload).replace(extra_marker, extra_payload)
     OUTPUT.write_text(result, encoding="utf-8")
     print(f"Site generated: {len(rows)} snapshots, {len(set(r['fid'] for r in rows))} player IDs")
 
